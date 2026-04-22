@@ -1,2 +1,2 @@
 # glowing-doodle
-first repo, mate!
+what a fun name for a first repo, mate!
