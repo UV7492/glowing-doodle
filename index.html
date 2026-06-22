@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cuteness Comparison</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #fff7e6 0%, #ffeaf2 100%);
+      color: #3f2a1f;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 20px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin-bottom: 12px;
+    }
+
+    p {
+      margin-bottom: 18px;
+      color: #634735;
+    }
+
+    .show-button,
+    .select-button,
+    .restart-button {
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .show-button:hover,
+    .select-button:hover,
+    .restart-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .show-button {
+      background: #ff7aa2;
+      color: white;
+      padding: 14px 24px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(255, 122, 162, 0.35);
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 32px;
+      display: none;
+    }
+
+    .timer {
+      display: none;
+      margin-top: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #6f533c;
+    }
+
+    .dog-card {
+      background: white;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 14px 30px rgba(90, 58, 36, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dog-card.selected {
+      outline: 4px solid #ff9fc3;
+      background: #fff9fb;
+    }
+
+    .dog-image {
+      width: 100%;
+      height: 360px;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .dog-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 14px 0 8px;
+      color: #8a5f45;
+    }
+
+    .select-button {
+      background: #f7c57d;
+      color: #3f2a1f;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .error-button {
+      background: #fff3f7;
+      color: #9c4d6f;
+      border: 1px dashed #f1a7c0;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    .restart-button {
+      background: #9b6bff;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .result {
+      min-height: 32px;
+      margin-top: 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #5a3a24;
+    }
+
+    .ranking-panel {
+      margin-top: 24px;
+      background: #fffaf3;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: left;
+      box-shadow: inset 0 0 0 1px #f4ddbb;
+    }
+
+    .ranking-panel h2 {
+      font-size: 1rem;
+      color: #5a3a24;
+      margin-bottom: 12px;
+    }
+
+    .ranking-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .ranking-row {
+      display: grid;
+      grid-template-columns: 1.2fr 70px 70px;
+      gap: 10px;
+      align-items: center;
+      background: white;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .ranking-label {
+      font-weight: 700;
+      color: #5a3a24;
+    }
+
+    .ranking-count,
+    .ranking-percent {
+      text-align: right;
+      color: #6f533c;
+      font-weight: 700;
+    }
+
+    .reward-panel {
+      display: none;
+      margin-top: 18px;
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 22px rgba(90, 58, 36, 0.08);
+    }
+
+    .reward-panel img {
+      width: 100%;
+      max-width: 320px;
+      height: 240px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .reward-panel h3 {
+      font-size: 1rem;
+      color: #5a3a24;
+      margin-bottom: 8px;
+    }
+
+    .download-button {
+      background: #ff7aa2;
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .chart-panel {
+      margin-top: 18px;
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 22px rgba(90, 58, 36, 0.08);
+    }
+
+    .chart-panel h3 {
+      font-size: 0.95rem;
+      color: #5a3a24;
+      margin-bottom: 10px;
+    }
+
+    .bar-chart {
+      display: grid;
+      gap: 10px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 60px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .bar-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #5a3a24;
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      background: #f7f1e5;
+      border-radius: 999px;
+      overflow: hidden;
+      height: 14px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff9fc3, #ffcf70);
+      transition: width 0.3s ease;
+    }
+
+    .bar-value {
+      text-align: right;
+      font-weight: 700;
+      color: #6f533c;
+    }
+
+    @media (max-width: 768px) {
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .dog-image {
+        height: 280px;
+      }
+
+      .ranking-row {
+        grid-template-columns: 1fr 60px 60px;
+      }
+
+      .bar-row {
+        grid-template-columns: 110px 1fr 50px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Which Is Cuter?</h1>
+    <p>Pick the cutest cat or puppy from the two sides shown below.</p>
+
+    <button class="show-button" id="showButton">Show the cuteness battle</button>
+
+    <section class="comparison-grid" id="comparisonGrid">
+      <article class="dog-card" id="catCard">
+        <img
+          class="dog-image"
+          id="catImage"
+          src="https://images.unsplash.com/photo-1548247416-ec66f4900b2e?auto=format&fit=crop&w=900&q=80"
+          alt="A cute kitten"
+        />
+        <div class="dog-label" id="catLabel">Top kitty</div>
+        <button class="error-button" id="catErrorButton" type="button">I don't see a kitten! show me a kitten</button>
+        <button class="select-button" data-choice="cat">Meow! (pick this)</button>
+      </article>
+
+      <article class="dog-card" id="dogCard">
+        <img
+          class="dog-image"
+          id="dogImage"
+          src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=900&q=80"
+          alt="A cute puppy"
+        />
+        <div class="dog-label">Top pup</div>
+        <button class="error-button" id="dogErrorButton" type="button">I don't see a puppy! show me a puppy</button>
+        <button class="select-button" data-choice="dog">Bow! (pick this)</button>
+      </article>
+    </section>
+
+    <div class="timer" id="timer">Time to choose: 10</div>
+    <div class="result" id="result"></div>
+    <button class="restart-button" id="restartButton">Start another battle</button>
+
+    <section class="reward-panel" id="rewardPanel">
+      <h3 id="rewardTitle">Here's your reward</h3>
+      <img id="rewardImage" src="" alt="Bonus pet reward" />
+      <button class="download-button" id="downloadRewardButton" type="button">Download bonus pic</button>
+      <p id="rewardText"></p>
+    </section>
+
+    <section class="ranking-panel" id="rankingPanel">
+      <h2>Cuteness rankings</h2>
+      <div class="ranking-list">
+        <div class="ranking-row">
+          <span class="ranking-label">🐱 Kittens</span>
+          <span class="ranking-count" id="catVotes">0</span>
+          <span class="ranking-percent" id="catPercent">0%</span>
+        </div>
+        <div class="ranking-row">
+          <span class="ranking-label">🐶 Puppies</span>
+          <span class="ranking-count" id="dogVotes">0</span>
+          <span class="ranking-percent" id="dogPercent">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="chart-panel">
+      <h3>Top cute picks</h3>
+      <div class="bar-chart">
+        <div class="bar-row">
+          <span class="bar-label">🐱 Kittens</span>
+          <div class="bar-track"><div class="bar-fill" id="catBar"></div></div>
+          <span class="bar-value" id="catBarValue">0%</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">🐶 Puppies</span>
+          <div class="bar-track"><div class="bar-fill" id="dogBar"></div></div>
+          <span class="bar-value" id="dogBarValue">0%</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const comparisonGrid = document.getElementById('comparisonGrid');
+    const showButton = document.getElementById('showButton');
+    const timer = document.getElementById('timer');
+    const restartButton = document.getElementById('restartButton');
+    const rewardPanel = document.getElementById('rewardPanel');
+    const rewardTitle = document.getElementById('rewardTitle');
+    const rewardImage = document.getElementById('rewardImage');
+    const rewardText = document.getElementById('rewardText');
+    const downloadRewardButton = document.getElementById('downloadRewardButton');
+    const catCard = document.getElementById('catCard');
+    const dogCard = document.getElementById('dogCard');
+    const catImage = document.getElementById('catImage');
+    const dogImage = document.getElementById('dogImage');
+    const catLabel = document.getElementById('catLabel');
+    const catErrorButton = document.getElementById('catErrorButton');
+    const dogErrorButton = document.getElementById('dogErrorButton');
+    const result = document.getElementById('result');
+    const catVotes = document.getElementById('catVotes');
+    const catPercent = document.getElementById('catPercent');
+    const dogVotes = document.getElementById('dogVotes');
+    const dogPercent = document.getElementById('dogPercent');
+    const catBar = document.getElementById('catBar');
+    const dogBar = document.getElementById('dogBar');
+    const catBarValue = document.getElementById('catBarValue');
+    const dogBarValue = document.getElementById('dogBarValue');
+
+    const catInventory = [
+      { src: 'https://images.unsplash.com/photo-1543852786-1cf6624b9987?auto=format&fit=crop&w=900&q=80', alt: 'Kitten with curious eyes' },
+      { src: 'https://images.unsplash.com/photo-1511044568932-338cba0ad803?auto=format&fit=crop&w=900&q=80', alt: 'White kitten sleeping' },
+      { src: 'https://images.unsplash.com/photo-1548546738-8509cb246ed3?auto=format&fit=crop&w=900&q=80', alt: 'Orange kitten in sunlight' },
+      { src: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=80', alt: 'Tabby kitten playing' },
+      { src: 'https://images.unsplash.com/photo-1495360010541-f48722b34f7d?auto=format&fit=crop&w=900&q=80', alt: 'Gray kitten stretching' },
+      { src: 'https://images.unsplash.com/photo-1415369629372-26f2fe60c467?auto=format&fit=crop&w=900&q=80', alt: 'Cute kitten by a window' },
+      { src: 'https://images.unsplash.com/photo-1519052537078-e6302a4968d4?auto=format&fit=crop&w=900&q=80', alt: 'Kitten looking up' },
+      { src: 'https://images.unsplash.com/photo-1529778873920-4da4926a72c2?auto=format&fit=crop&w=900&q=80', alt: 'Small kitten with fluffy fur' },
+      { src: 'https://images.unsplash.com/photo-1533743983669-94fa5c4338ec?auto=format&fit=crop&w=900&q=80', alt: 'Kitten hiding in blanket' },
+      { src: 'https://images.unsplash.com/photo-1548247416-ec66f4900b2e?auto=format&fit=crop&w=900&q=80', alt: 'Sleepy kitten' },
+      { src: 'https://images.unsplash.com/photo-1555685812-4b943f1cb0eb?auto=format&fit=crop&w=900&q=80', alt: 'Kitten with tiny paws' },
+      { src: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=900&q=80', alt: 'Adorable kitten' },
+      { src: 'https://images.unsplash.com/photo-1501820488136-72669149e0d4?auto=format&fit=crop&w=900&q=80', alt: 'Kitten meowing' },
+      { src: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=900&q=80', alt: 'Kitten on a couch' },
+      { src: 'https://images.unsplash.com/photo-1548802673-380ab8ebc7b7?auto=format&fit=crop&w=900&q=80', alt: 'Fluffy kitten' }
+    ];
+
+    const dogInventory = [
+      { src: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=900&q=80', alt: 'Puppy with floppy ears' },
+      { src: 'https://images.unsplash.com/photo-1546527868-ccb7ee7dfa6a?auto=format&fit=crop&w=900&q=80', alt: 'Golden puppy smiling' },
+      { src: 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=900&q=80', alt: 'Small puppy in a cozy blanket' },
+      { src: 'https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=900&q=80', alt: 'Playful puppy on a green lawn' },
+      { src: 'https://images.unsplash.com/photo-1518717758536-85ae29035b6d?auto=format&fit=crop&w=900&q=80', alt: 'Puppy looking up curiously' },
+      { src: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=900&q=80', alt: 'Dog sitting calmly' },
+      { src: 'https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=900&q=80', alt: 'Adorable puppy in sunlight' },
+      { src: 'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=900&q=80', alt: 'Cute puppy with a bright smile' },
+      { src: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=900&q=80', alt: 'Dog in a cozy sweater' },
+      { src: 'https://images.unsplash.com/photo-1525253086316-d0c936c814f8?auto=format&fit=crop&w=900&q=80', alt: 'Sleepy puppy on the floor' },
+      { src: 'https://images.unsplash.com/photo-1507146426996-ef05306b995a?auto=format&fit=crop&w=900&q=80', alt: 'Fluffy puppy outdoors' },
+      { src: 'https://images.unsplash.com/photo-1583512603806-077998240c7a?auto=format&fit=crop&w=900&q=80', alt: 'Puppy with big eyes' },
+      { src: 'https://images.unsplash.com/photo-1561037404-61cd46aa615b?auto=format&fit=crop&w=900&q=80', alt: 'Curious puppy near grass' },
+      { src: 'https://images.unsplash.com/photo-1596492784531-6e6eb5ea9993?auto=format&fit=crop&w=900&q=80', alt: 'Puppy looking adorable by a window' },
+      { src: 'https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=900&q=80', alt: 'Small puppy with a fluffy tail' }
+    ];
+
+    const rewardBonusPools = {
+      cat: [
+        'https://images.unsplash.com/photo-1543852786-1cf6624b9987?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1511044568932-338cba0ad803?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1548546738-8509cb246ed3?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1495360010541-f48722b34f7d?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1415369629372-26f2fe60c467?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1519052537078-e6302a4968d4?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1529778873920-4da4926a72c2?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1533743983669-94fa5c4338ec?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1548247416-ec66f4900b2e?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1555685812-4b943f1cb0eb?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1501820488136-72669149e0d4?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1548802673-380ab8ebc7b7?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1478098711619-5ab0b478d6e6?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1494256997604-768d1f608cac?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1445499348736-29b6cdfc03ce?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1534361960057-19889db9621e?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1548247416-ec66f4900b2e?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1452570053594-1b985d6ea890?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1511275539165-cc46b1ee89bf?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1494256997604-768d1f608cac?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1548546738-8509cb246ed3?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1555685812-4b943f1cb0eb?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1561037404-61cd46aa615b?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1561948955-570b270e7c36?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1533738363-b7f9aef128ce?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1548247416-ec66f4900b2e?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1511044568932-338cba0ad803?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1464288550599-43d5a73451b8?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1548247416-ec66f4900b2e?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1548802673-380ab8ebc7b7?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1501820488136-72669149e0d4?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1452570053594-1b985d6ea890?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1529778873920-4da4926a72c2?auto=format&fit=crop&w=900&q=80'
+      ],
+      dog: [
+        'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1546527868-ccb7ee7dfa6a?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1518717758536-85ae29035b6d?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1525253086316-d0c936c814f8?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1507146426996-ef05306b995a?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1583512603806-077998240c7a?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1561037404-61cd46aa615b?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1596492784531-6e6eb5ea9993?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1477884213360-7e9d7dcc1e48?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1518717758536-85ae29035b6d?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1504595403659-9088ce801e29?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1518717758536-85ae29035b6d?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1507146426996-ef05306b995a?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1525253086316-d0c936c814f8?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1561037404-61cd46aa615b?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1525253086316-d0c936c814f8?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1477884213360-7e9d7dcc1e48?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1518717758536-85ae29035b6d?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1534361960057-19889db9621e?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1583512603806-077998240c7a?auto=format&fit=crop&w=900&q=80'
+      ]
+    };
+
+    let catVoteCount = 0;
+    let dogVoteCount = 0;
+    let totalVotes = 0;
+    let sessionVotes = 0;
+    let countdown = 10;
+    let timerInterval = null;
+    let sessionRewardPools = { cat: [], dog: [] };
+    let sessionRewardHistory = [];
+    let sessionBattleImageUrls = new Set();
+    let sessionExcludedBattleUrls = new Set();
+    const MAX_SESSION_VOTES = 5;
+
+    function updateRanking() {
+      totalVotes = catVoteCount + dogVoteCount;
+      const catShare = totalVotes === 0 ? 0 : Math.round((catVoteCount / totalVotes) * 100);
+      const dogShare = totalVotes === 0 ? 0 : Math.round((dogVoteCount / totalVotes) * 100);
+
+      catVotes.textContent = catVoteCount;
+      catPercent.textContent = `${catShare}%`;
+      dogVotes.textContent = dogVoteCount;
+      dogPercent.textContent = `${dogShare}%`;
+      catBar.style.width = `${catShare}%`;
+      dogBar.style.width = `${dogShare}%`;
+      catBarValue.textContent = `${catShare}%`;
+      dogBarValue.textContent = `${dogShare}%`;
+    }
+
+    function hideBattle() {
+      comparisonGrid.style.display = 'none';
+      timer.style.display = 'none';
+      document.querySelectorAll('.select-button').forEach((button) => {
+        button.style.display = 'none';
+      });
+      document.querySelectorAll('.error-button').forEach((button) => {
+        button.style.display = 'none';
+      });
+    }
+
+    function shuffleArray(array) {
+      const shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    function setupSessionRewardPools() {
+      sessionRewardPools.cat = shuffleArray(rewardBonusPools.cat).slice(0, 50);
+      sessionRewardPools.dog = shuffleArray(rewardBonusPools.dog).slice(0, 50);
+      sessionRewardHistory = [];
+      sessionBattleImageUrls = new Set();
+      sessionExcludedBattleUrls = new Set();
+    }
+
+    function pickUniqueReward(type) {
+      const rewardPool = sessionRewardPools[type];
+      const candidates = rewardPool.filter((url) => {
+        return !sessionRewardHistory.includes(url) && !sessionBattleImageUrls.has(url);
+      });
+
+      if (candidates.length > 0) {
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        sessionRewardHistory.push(chosen);
+        return chosen;
+      }
+
+      const fallback = rewardPool[Math.floor(Math.random() * rewardPool.length)];
+      sessionRewardHistory.push(fallback);
+      return fallback;
+    }
+
+    function showRewardMessage() {
+      const catShare = totalVotes === 0 ? 0 : Math.round((catVoteCount / totalVotes) * 100);
+      const dogShare = totalVotes === 0 ? 0 : Math.round((dogVoteCount / totalVotes) * 100);
+
+      if (catShare >= 60) {
+        const rewardChoice = pickUniqueReward('cat');
+        rewardTitle.textContent = 'You are a kitty person!';
+        rewardImage.src = rewardChoice;
+        rewardImage.alt = 'Bonus cat reward';
+        rewardText.textContent = 'Thank you for taking the survey of cuteness — your whisker wisdom is purr-fect!';
+        rewardPanel.style.display = 'block';
+      } else if (dogShare >= 60) {
+        const rewardChoice = pickUniqueReward('dog');
+        rewardTitle.textContent = 'You are a puppy person!';
+        rewardImage.src = rewardChoice;
+        rewardImage.alt = 'Bonus dog reward';
+        rewardText.textContent = 'Thank you for taking the survey of cuteness — your tail-wagging taste is fetching!';
+        rewardPanel.style.display = 'block';
+      } else {
+        rewardPanel.style.display = 'none';
+        result.textContent = 'Thanks for completing the survey — your taste is delightfully balanced!';
+      }
+    }
+
+    downloadRewardButton.addEventListener('click', () => {
+      if (!rewardImage.src) {
+        return;
+      }
+
+      const link = document.createElement('a');
+      link.href = rewardImage.src;
+      link.download = 'bonus-pet-reward.jpg';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      countdown = 10;
+      timer.textContent = `Time to choose: ${countdown}`;
+      timer.style.display = 'block';
+      timerInterval = setInterval(() => {
+        countdown -= 1;
+        timer.textContent = `Time to choose: ${countdown}`;
+
+        if (countdown <= 0) {
+          clearInterval(timerInterval);
+          timer.textContent = 'Time to choose: 0';
+        }
+      }, 1000);
+    }
+
+    function setSelected(choice) {
+      if (sessionVotes >= MAX_SESSION_VOTES) {
+        return;
+      }
+
+      sessionBattleImageUrls.add(catImage.src);
+      sessionBattleImageUrls.add(dogImage.src);
+      sessionExcludedBattleUrls.add(catImage.src);
+      sessionExcludedBattleUrls.add(dogImage.src);
+
+      if (choice === 'cat') {
+        catVoteCount += 1;
+        refreshDogImage();
+      } else {
+        dogVoteCount += 1;
+        chooseCatImage();
+      }
+
+      sessionVotes += 1;
+      updateRanking();
+      catCard.classList.remove('selected');
+      dogCard.classList.remove('selected');
+
+      if (sessionVotes >= MAX_SESSION_VOTES) {
+        clearInterval(timerInterval);
+        timer.style.display = 'none';
+        hideBattle();
+        restartButton.style.display = 'inline-block';
+        showRewardMessage();
+      } else {
+        startTimer();
+        result.textContent = choice === 'cat'
+          ? 'You picked the kitty side — that little fluffball wins the cuteness vote!'
+          : 'You picked the puppy side — that waggy face is absolutely adorable!';
+      }
+    }
+
+    function pickUniqueInventoryItem(inventory, excludedSet) {
+      const available = inventory.filter((item) => !excludedSet.has(item.src));
+
+      if (available.length === 0) {
+        excludedSet.clear();
+        return inventory[Math.floor(Math.random() * inventory.length)];
+      }
+
+      return available[Math.floor(Math.random() * available.length)];
+    }
+
+    function chooseCatImage() {
+      const selected = pickUniqueInventoryItem(catInventory, sessionExcludedBattleUrls);
+      catImage.src = selected.src;
+      catImage.alt = selected.alt;
+      catLabel.textContent = 'Top kitty';
+    }
+
+    function refreshDogImage() {
+      const selected = pickUniqueInventoryItem(dogInventory, sessionExcludedBattleUrls);
+      dogImage.src = selected.src;
+      dogImage.alt = selected.alt;
+    }
+
+    catErrorButton.addEventListener('click', () => {
+      chooseCatImage();
+      result.textContent = 'Showing a new kitten image now.';
+    });
+
+    dogErrorButton.addEventListener('click', () => {
+      refreshDogImage();
+      result.textContent = 'Showing a new puppy image now.';
+    });
+
+    function resetBattle() {
+      catVoteCount = 0;
+      dogVoteCount = 0;
+      totalVotes = 0;
+      sessionVotes = 0;
+      setupSessionRewardPools();
+      restartButton.style.display = 'none';
+      rewardPanel.style.display = 'none';
+      result.textContent = 'Choose the cutest side!';
+      comparisonGrid.style.display = 'grid';
+      showButton.style.display = 'none';
+      document.querySelectorAll('.select-button').forEach((button) => {
+        button.style.display = 'inline-block';
+      });
+      document.querySelectorAll('.error-button').forEach((button) => {
+        button.style.display = 'inline-block';
+      });
+      chooseCatImage();
+      refreshDogImage();
+      updateRanking();
+      startTimer();
+    }
+
+    showButton.addEventListener('click', () => {
+      resetBattle();
+    });
+
+    restartButton.addEventListener('click', () => {
+      resetBattle();
+    });
+
+    document.querySelectorAll('.select-button').forEach((button) => {
+      button.addEventListener('click', () => {
+        setSelected(button.dataset.choice);
+      });
+    });
+  </script>
+</body>
+</html>
